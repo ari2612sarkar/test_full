@@ -126,9 +126,9 @@ class TestRanking:
         c = candidate("C", [L, H, L], duration_h=10)
         result = rank_routes([a, b, c])
         assert result.recommended_route_id == "C"
-        assert result.reasons[0].startswith("0.0 mi No Travel miles — tied with Route B, Route A")
-        assert "fewer than Route A: 10.0 mi" in result.reasons[1]
-        assert "shorter than Route B: 11 h 00 min" in result.reasons[-1]
+        assert result.reasons[0] == "No Travel miles: 0.0 mi — tied with Route B, Route A."
+        assert result.reasons[1] == "Severe miles: 0.0 mi — fewer than Route A (10.0 mi); tied with Route B."
+        assert result.reasons[-1] == "Travel time: 10 h 00 min — shorter than Route B (11 h 00 min)."
 
     def test_single_route(self):
         result = rank_routes([candidate("A", [L, M])])

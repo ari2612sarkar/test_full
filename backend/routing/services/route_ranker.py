@@ -240,12 +240,15 @@ def _winner_reasons(winner: RankingInput, others: Sequence[RankingInput]) -> lis
         w = criterion.value(winner)
         beaten = [o for o in remaining if criterion.value(o) > w]
         tied = [o for o in remaining if criterion.value(o) == w]
-        sentence = f"{criterion.format(w)} {criterion.label}"
+        title = criterion.label[0].upper() + criterion.label[1:]
+        sentence = f"{title}: {criterion.format(w)}"
+        clauses = []
         if beaten:
-            comparisons = ", ".join(f"{o.label}: {criterion.format(criterion.value(o))}" for o in beaten)
-            sentence += f" — {criterion.comparative} than {comparisons}"
+            comparisons = ", ".join(f"{o.label} ({criterion.format(criterion.value(o))})" for o in beaten)
+            clauses.append(f"{criterion.comparative} than {comparisons}")
         if tied:
-            sentence += f" — tied with {', '.join(o.label for o in tied)}"
+            clauses.append(f"tied with {', '.join(o.label for o in tied)}")
+        sentence += " — " + "; ".join(clauses)
         reasons.append(sentence + ".")
         remaining = tied
     if remaining:
