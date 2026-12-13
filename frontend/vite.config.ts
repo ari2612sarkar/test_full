@@ -5,7 +5,8 @@ import { defineConfig } from 'vite'
 
 // In development the Django API runs separately; proxy /api so the browser
 // talks to a single origin and no CORS configuration is needed locally.
-const apiTarget = process.env.VITE_DEV_API_PROXY ?? 'http://127.0.0.1:8000'
+// API_PROXY_TARGET is read from the shell, never bundled into the client.
+const apiTarget = process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8000'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

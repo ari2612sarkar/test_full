@@ -13,6 +13,7 @@ import logging
 from typing import Any
 
 from django.core.exceptions import RequestDataTooBig
+from django.http import JsonResponse
 from rest_framework import exceptions as drf_exceptions
 from rest_framework import status
 from rest_framework.response import Response
@@ -140,6 +141,13 @@ def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response |
             status=status.HTTP_400_BAD_REQUEST,
         )
 
+    if isinstance(exc, drf_exceptions.ParseError):
+        # The parser's own message names internal details (offsets, decoder text).
+        return Response(
+            _envelope("parse_error", "The request body must be valid JSON."),
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
     if isinstance(exc, drf_exceptions.Throttled):
         response = Response(
             _envelope(
@@ -165,3 +173,13 @@ def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response |
         _envelope(ApiError.code, ApiError.default_message),
         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
     )
+
+
+def json_not_found(request: Any, exception: Exception | None = None) -> JsonResponse:
+    """Django-level 404 (unknown URL) in the same envelope as API errors."""
+    return JsonResponse(_envelope("not_found", "The requested resource does not exist."), status=404)
+
+
+def json_server_error(request: Any) -> JsonResponse:
+    """Django-level 500 outside DRF views; details are logged, never returned."""
+    return JsonResponse(_envelope("internal_error", "An unexpected error occurred."), status=500)

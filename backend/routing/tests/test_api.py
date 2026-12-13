@@ -273,6 +273,18 @@ class TestValidation:
         body = post(client, {}).json()["error"]
         assert set(body["fields"]) >= {"origin", "destination", "departure_datetime", "load_weight_lb"}
 
+    def test_malformed_json_hides_parser_details(self, client):
+        response = client.post(URL, data='{"origin": ', content_type="application/json")
+        assert response.status_code == 400
+        assert response.json() == {
+            "error": {"code": "parse_error", "message": "The request body must be valid JSON."}
+        }
+
+    def test_unknown_url_returns_json_envelope(self, client):
+        response = client.get("/api/v1/does-not-exist/")
+        assert response.status_code == 404
+        assert response.json()["error"]["code"] == "not_found"
+
     def test_oversized_body_rejected(self, client):
         response = post(client, payload(origin="x" * 20_000))
         assert response.status_code == 413
