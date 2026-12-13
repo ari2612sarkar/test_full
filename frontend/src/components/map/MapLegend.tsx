@@ -29,14 +29,14 @@ export function MapLegend({ metric, heatmapEnabled }: { metric: HeatmapMetric; h
             <p className="mb-1.5 font-medium text-slate-500">Checkpoint risk</p>
             <ul className="space-y-1">
               {RISK_ORDER.map((level) => (
-                <li key={level} className="flex items-center gap-2 text-slate-700">
+                <li key={level} className="flex items-center gap-2 whitespace-nowrap text-slate-700">
                   <span
                     className="h-3 w-3 rounded-full ring-1 ring-black/10"
                     style={{ backgroundColor: RISK_STYLES[level].color }}
                     aria-hidden
                   />
                   {RISK_STYLES[level].label}
-                  {level === 'UNKNOWN' && <span className="text-slate-400">(no forecast)</span>}
+                  {level === 'UNKNOWN' && <span className="-ml-1 text-slate-400">(no forecast)</span>}
                 </li>
               ))}
             </ul>
