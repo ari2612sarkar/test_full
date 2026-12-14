@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Test artefacts
+frontend/test-results/
+frontend/playwright-report/
+coverage/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

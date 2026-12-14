@@ -1,0 +1,33 @@
+# Render Blueprint for the Django API. The React frontend is deployed separately
+# (see frontend/vercel.json and the README's Deployment section).
+services:
+  - type: web
+    name: weather-aware-truck-routing-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # One process keeps the Nominatim 1 request/second limiter and the memory
+    # cache shared; threads cover the I/O-bound provider calls. Analyses can take
+    # up to about a minute when providers retry, hence the long timeout.
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 120 --access-logfile -
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.18
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      # The Vercel origin(s) of the frontend, e.g. https://weather-aware-truck-routing.vercel.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: DJANGO_NUM_PROXIES
+        value: "1"
+      - key: ROUTING_PROVIDER
+        value: valhalla
+      - key: ANALYSIS_THROTTLE_RATE
+        value: 12/min
+      # Optional: a Redis/Key Value connection string for a shared cache.
+      - key: REDIS_URL
+        sync: false
