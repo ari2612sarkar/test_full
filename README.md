@@ -509,8 +509,12 @@ deployed from this repository yet. The steps below are what remains.
   - Open-Meteo's free tier limits requests per IP per day and counts every
     location in a multi-location request. While building this project the
     sandbox's shared egress IP hit that daily limit. The app then degraded as
-    designed (Unknown risk, no recommendation, a retry notice), but it meant
-    live weather could not be shown during that window.
+    designed (Unknown risk, no recommendation, a retry notice). After the
+    quota reset, live runs were verified end to end: Salt Lake City → Denver
+    returned 3 routes and Chicago → New York 2, both with full forecast
+    coverage. A spot check of one checkpoint matched Open-Meteo's own value
+    exactly (27.9 km/h → 17.34 mph). Production traffic still needs a
+    commercial key.
 - **Route alternatives.** Valhalla returns at most three routes, often fewer
   for short trips or where the road network has no sensible alternative. The
   app shows the real count and never pads the list.
